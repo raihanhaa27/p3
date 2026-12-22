@@ -13,10 +13,9 @@ Bot gak dengerin apa-apa, gak ada audio player, gak akan leave sendiri. Dia stay
 
 1. Buka <https://discord.com/developers/applications> → **New Application**.
 2. Tab **Bot** → **Reset Token** → simpan token-nya (ini yang nanti kamu tempel di `.env`).
-3. Di tab **Bot**, nyalakan:
-   - **Presence Intent** (opsional)
-   - **Server Members Intent** (opsional)
-   - **Message Content Intent** ← **wajib**, tanpa ini bot gak bisa baca teks `join`/`leave`
+3. Di tab **Bot**, **gak usah nyalain intent apa pun**. Bot ini cuma minta intent non-privileged (`Guilds`, `GuildMessages`, `GuildVoiceStates`). Soalnya command-nya selalu diawali mention `@bot`, dan Discord tetap ngasih isi pesannya untuk pesan yang me-mention bot — jadi `Message Content Intent` gak dibutuhkan.
+
+   > Kalau kamu malah nyalain `Message Content Intent` di portal, gak masalah, bot tetap jalan. Tapi kalau kamu request intent-nya di kode tapi **lupa** nyalain di portal, bot bakal gagal login dengan error `Used disallowed intents` (close code 4014).
 4. Tab **OAuth2 → URL Generator**:
    - Scopes: `bot`
    - Bot Permissions: **View Channels**, **Send Messages**, **Connect** (Speak gak wajib)
@@ -59,7 +58,8 @@ Selain `join` dan `leave`, mention lainnya bakal diabaikan.
 
 ## Catatan teknis
 
-- Pakai `discord.js` v14 + `@discordjs/voice`.
+- Pakai `discord.js` v14 + `@discordjs/voice` **>= 0.19.2**.
+- Discord sekarang mewajibkan **DAVE (E2EE voice)** di voice channel. `@discordjs/voice` 0.18.x belum support DAVE, jadi join-nya bakal nyangkut dan timeout `AbortError` walau bot-nya kelihatan masuk channel. Versi 0.19.x udah bawa `@snazzah/davey` (prebuilt buat Windows) — **jangan downgrade ke 0.18**.
 - Koneksi voice dibuat `selfDeaf: true` — bot literally gak bisa denger apa-apa.
-- Gak ada `@discordjs/opus` / `sodium` karena bot gak pernah ngirim audio, jadi gak ada build native yang bisa gagal di Windows.
+- Gak ada `@discordjs/opus` / `sodium` karena bot gak pernah ngirim/nerima audio, jadi gak ada build native yang bisa gagal di Windows selain `@snazzah/davey` (yang udah prebuilt).
 - Kalau bot ke-kick dari voice sama orang lain, koneksi lama otomatis dibersihin waktu kamu `join` lagi.

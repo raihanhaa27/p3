@@ -23,7 +23,9 @@ const client = new Client({
     GatewayIntentBits.Guilds,
     GatewayIntentBits.GuildMessages,
     GatewayIntentBits.GuildVoiceStates,
-    GatewayIntentBits.MessageContent,
+    // MessageContent SENGAJA gak dipakai: itu privileged intent yang harus
+    // di-toggle di Developer Portal. Discord selalu ngasih isi pesan untuk
+    // pesan yang me-mention bot, jadi command "@bot join" tetap kebaca.
   ],
 });
 
@@ -75,6 +77,16 @@ async function handleJoin(message) {
 
   connection.on(VoiceConnectionStatus.Error, (err) => {
     console.error('[VOICE] error:', err);
+  });
+
+  connection.on('stateChange', (oldState, newState) => {
+    console.log(`[VOICE] ${oldState.status} -> ${newState.status}`);
+    if (newState.status === VoiceConnectionStatus.Disconnected) {
+      console.error('[VOICE] disconnected:', {
+        reason: newState.reason,
+        closeCode: newState.closeCode,
+      });
+    }
   });
 
   try {
