@@ -10,6 +10,10 @@ import {
   VoiceConnectionStatus,
   entersState,
 } from '@discordjs/voice';
+import { loadDotEnv } from './load-env.js';
+
+// Lokal: baca token dari .env. Di Railway: env var di-inject platform, file .env gak ada.
+loadDotEnv();
 
 const TOKEN = process.env.DISCORD_TOKEN;
 

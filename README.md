@@ -56,6 +56,16 @@ Kalau sukses, console bakal nampilin:
 
 Selain `join` dan `leave`, mention lainnya bakal diabaikan.
 
+## Deploy ke Railway
+
+1. Push repo ke GitHub, terus di Railway: **New Project → Deploy from GitHub repo**.
+2. Buka service → tab **Variables** → tambahin:
+   - `DISCORD_TOKEN` = token bot kamu
+3. Gak perlu setting start command — Railway otomatis jalanin `npm start` (`node index.js`).
+4. Jangan pakai flag `--env-file-if-exists` di start script: itu butuh Node 22.9+ dan Node default di Railway bisa lebih lama (`node: bad option`). Sekarang `.env` dibaca sendiri sama `load-env.js`, dan di Railway env var di-inject langsung jadi `.env` gak dibutuhkan.
+
+> ⚠️ **Catatan:** beberapa platform (termasuk Railway) dikenal memblokir **UDP keluar**, padahal voice Discord butuh UDP buat IP discovery. Kalau log macet di `[VOICE] signalling -> connecting` terus gak pernah `ready`, kemungkinan itu penyebabnya — solusinya pakai VPS yang UDP-nya bebas, atau jalanin di PC sendiri.
+
 ## Catatan teknis
 
 - Pakai `discord.js` v14 + `@discordjs/voice` **>= 0.19.2**.
