@@ -37,9 +37,14 @@ const JOIN_TIMEOUT_MS = 20_000;
 
 client.once(Events.ClientReady, (c) => {
   console.log(`[OK] Login sebagai ${c.user.tag}`);
+  console.log(`[OK] Ada di ${c.guilds.cache.size} server: ${c.guilds.cache.map((g) => g.name).join(', ') || '-'}`);
   console.log('[OK] Command aktif: join, leave');
   c.user.setActivity({ name: '@bot join', type: ActivityType.Playing });
 });
+
+client.on(Events.Error, (err) => console.error('[CLIENT] error:', err));
+client.on(Events.Warn, (msg) => console.warn('[CLIENT] warn:', msg));
+process.on('unhandledRejection', (err) => console.error('[UNHANDLED] rejection:', err));
 
 async function handleJoin(message) {
   const member = message.member;
@@ -119,11 +124,19 @@ client.on(Events.MessageCreate, async (message) => {
   if (message.author.bot || !message.guild) return;
   if (!message.mentions.has(client.user.id)) return;
 
+  // Diagnostic: kelihatan di log kalau pesan yang mention bot beneran nyampe,
+  // dan apakah isi pesan / daftar mention-nya kebaca.
+  console.log(
+    `[MSG] dari ${message.author.tag} di #${message.channel.name} | ` +
+      `content=${JSON.stringify(message.content)} | mentions=${message.mentions.users.size}`,
+  );
+
   // Buang bagian mention, sisanya jadi command.
   const command = message.content
     .replace(/<@!?(\d+)>/g, '')
     .trim()
     .toLowerCase();
+  console.log(`[CMD] "${command}"`);
 
   if (command === 'join') {
     await handleJoin(message).catch((err) => {
