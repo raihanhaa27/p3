@@ -13,9 +13,9 @@ Bot gak dengerin apa-apa, gak ada audio player, gak akan leave sendiri. Dia stay
 
 1. Buka <https://discord.com/developers/applications> → **New Application**.
 2. Tab **Bot** → **Reset Token** → simpan token-nya (ini yang nanti kamu tempel di `.env`).
-3. Di tab **Bot**, **gak usah nyalain intent apa pun**. Bot ini cuma minta intent non-privileged (`Guilds`, `GuildMessages`, `GuildVoiceStates`). Soalnya command-nya selalu diawali mention `@bot`, dan Discord tetap ngasih isi pesannya untuk pesan yang me-mention bot — jadi `Message Content Intent` gak dibutuhkan.
+3. Di tab **Bot** → bagian **Privileged Gateway Intents**, nyalain **Message Content Intent** → **Save Changes**.
 
-   > Kalau kamu malah nyalain `Message Content Intent` di portal, gak masalah, bot tetap jalan. Tapi kalau kamu request intent-nya di kode tapi **lupa** nyalain di portal, bot bakal gagal login dengan error `Used disallowed intents` (close code 4014).
+   > Kenapa wajib? Di Discord, mention ke *role* otomatis bot (`@BotAFK` dengan ikon `@`) itu beda dengan mention ke *akun* bot (yang ada badge **BOT**). Tanpa intent ini, kalau yang ke-tag role-nya, Discord ngirim `content` kosong dan bot diem aja. Kalau intent-nya ada di kode tapi lupa dinyalain di portal, bot gagal login dengan error `Used disallowed intents` (close code 4014).
 4. Tab **OAuth2 → URL Generator**:
    - Scopes: `bot`
    - Bot Permissions: **View Channels**, **Send Messages**, **Connect** (Speak gak wajib)
@@ -50,7 +50,7 @@ Kalau sukses, console bakal nampilin:
 ## Cara pakai
 
 1. Masuk voice channel dulu.
-2. Ketik: `@NamamuBot join`
+2. Ketik: `@NamamuBot join` — boleh tag **akun bot** (yang ada badge BOT) atau **role bot**-nya, dua-duanya jalan.
 3. Mau pindah channel? Masuk channel baru, terus `@NamamuBot join` lagi — bot pindah.
 4. Mau keluar: `@NamamuBot leave`
 

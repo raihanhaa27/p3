@@ -27,11 +27,25 @@ const client = new Client({
     GatewayIntentBits.Guilds,
     GatewayIntentBits.GuildMessages,
     GatewayIntentBits.GuildVoiceStates,
-    // MessageContent SENGAJA gak dipakai: itu privileged intent yang harus
-    // di-toggle di Developer Portal. Discord selalu ngasih isi pesan untuk
-    // pesan yang me-mention bot, jadi command "@bot join" tetap kebaca.
+    // WAJIB dinyalain juga di Developer Portal:
+    // Bot -> Privileged Gateway Intents -> Message Content Intent -> Save.
+    //
+    // Kenapa perlu? Di Discord, mention ke ROLE otomatis bot (role "BotAFK")
+    // beda dengan mention ke AKUN bot. Tanpa intent ini, kalau yang di-tag
+    // role-nya, Discord ngirim content kosong. Kalau lupa nyalain di portal,
+    // bot gagal login: "Used disallowed intents" (close code 4014).
+    GatewayIntentBits.MessageContent,
   ],
 });
+
+// Mention bot dianggap sah kalau:
+// 1. akun bot-nya di-tag langsung (<@id>), ATAU
+// 2. role otomatis milik bot di-tag (<@&roleId>) — ini yang sering kepilih
+//    orang dari popup autocomplete karena namanya sama.
+function isBotMentioned(message) {
+  if (message.mentions.users.has(client.user.id)) return true;
+  return message.mentions.roles.some((role) => role.tags?.botId === client.user.id);
+}
 
 const JOIN_TIMEOUT_MS = 20_000;
 
@@ -122,18 +136,18 @@ function handleLeave(message) {
 
 client.on(Events.MessageCreate, async (message) => {
   if (message.author.bot || !message.guild) return;
-  if (!message.mentions.has(client.user.id)) return;
+  if (!isBotMentioned(message)) return;
 
-  // Diagnostic: kelihatan di log kalau pesan yang mention bot beneran nyampe,
-  // dan apakah isi pesan / daftar mention-nya kebaca.
+  // Diagnostic: kelihatan di log kalau pesan yang mention bot beneran nyampe.
   console.log(
     `[MSG] dari ${message.author.tag} di #${message.channel.name} | ` +
-      `content=${JSON.stringify(message.content)} | mentions=${message.mentions.users.size}`,
+      `content=${JSON.stringify(message.content)} | ` +
+      `mentionUser=${message.mentions.users.size} mentionRole=${message.mentions.roles.size}`,
   );
 
-  // Buang bagian mention, sisanya jadi command.
+  // Buang mention akun (<@123>, <@!123>) maupun mention role (<@&123>).
   const command = message.content
-    .replace(/<@!?(\d+)>/g, '')
+    .replace(/<@[!&]?\d+>/g, '')
     .trim()
     .toLowerCase();
   console.log(`[CMD] "${command}"`);
