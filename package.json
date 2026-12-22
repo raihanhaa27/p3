@@ -1,0 +1,17 @@
+{
+  "name": "iseng-vc-bot",
+  "version": "1.0.0",
+  "description": "Bot iseng yang cuma bisa join & leave voice channel lewat command mention.",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env index.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@discordjs/voice": "^0.18.0",
+    "discord.js": "^14.16.3"
+  }
+}
